@@ -1,4 +1,4 @@
-# WEB103 Prework - _Creatorverse--STEM youtuber edition_
+# WEB103 Prework - _Creatorverse: STEM youtuber edition_
 
 Submitted by: **Alexa Bohanon**
 
