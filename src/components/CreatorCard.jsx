@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-
+import "../App.css";
 function CreatorCard({ id, imageURL, name, description, url }) {
   return (
     <article className="creator-card">
@@ -13,8 +13,23 @@ function CreatorCard({ id, imageURL, name, description, url }) {
           <a href={url} target="_blank" rel="noopener noreferrer">
             Visit channel
           </a>
-          <Link to={`/creators/${id}`}>View details</Link>
-          <Link to={`/creators/${id}/edit`}>Edit</Link>
+          <Link
+            to={`/creators/${id}`}
+            className="icon-button"
+            aria-label={`View information about ${name}`}
+            title="View creator information"
+          >
+            ⓘ
+          </Link>
+
+          <Link
+            to={`/creators/${id}/edit`}
+            className="icon-button"
+            aria-label={`Edit ${name}`}
+            title="Edit creator"
+          >
+            ✎
+          </Link>
         </div>
       </div>
     </article>

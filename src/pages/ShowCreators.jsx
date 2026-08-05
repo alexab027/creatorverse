@@ -1,31 +1,54 @@
-import CreatorCard from "../components/CreatorCard.jsx";
+import CreatorCard from "../components/CreatorCard";
+import "../App.css";
+import { useEffect, useState } from "react";
+import { supabase } from "../client";
 import { Link } from "react-router-dom";
+export default function ShowCreators() {
+  const [creators, setCreators] = useState([]);
 
-function ShowCreators({ creators, loading, error }) {
+  useEffect(() => {
+    async function fetchCreators() {
+      const { data, error } = await supabase.from("creators").select();
+      if (error) {
+        console.error(error);
+        return;
+      }
+      setCreators(data);
+    }
+    fetchCreators();
+  }, []);
+
   return (
-    <main>
-      <header className="page-header">
-        <div>
-          <h1>Creatorverse</h1>
-          <p>Discover creators worth following.</p>
+    <div>
+      <div className="hero-image">
+        <img src="/creatorverse-banner.jpg" alt="Creatorverse banner" />
+        <h1 className="hero-title">Creatorverse</h1>
+      </div>
+      <main className="home-content">
+        <div className="intro-text">
+          <h2>Welcome to Creatorverse!</h2>
+          <p>
+            Discover the universe of inspiring and helpful math and science
+            youtubers
+          </p>
         </div>
-        <Link className="button" to="/new">
-          Add creator
+        <Link to="/add" className="button add-creator-button">
+          Add a Creator
         </Link>
-      </header>
 
-      {loading && <p className="status">Loading creators...</p>}
-      {error && <p className="status error">Unable to load creators: {error}</p>}
-      {!loading && !error && creators.length === 0 && (
-        <p className="status">No creators yet. Add the first one!</p>
-      )}
-      <section className="creator-grid" aria-label="Content creators">
-        {creators.map((creator) => (
-          <CreatorCard key={creator.id} {...creator} />
-        ))}
-      </section>
-    </main>
+        <div className="creator-grid">
+          {creators.map((creator) => (
+            <CreatorCard
+              key={creator.id}
+              id={creator.id}
+              name={creator.name}
+              description={creator.description}
+              imageURL={creator.imageURL}
+              url={creator.url}
+            />
+          ))}
+        </div>
+      </main>
+    </div>
   );
 }
-
-export default ShowCreators;

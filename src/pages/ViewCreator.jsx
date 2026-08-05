@@ -1,54 +1,56 @@
-import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { supabase } from "../client.js";
-
-function ViewCreator() {
+import { useState, useEffect } from "react";
+import { supabase } from "../client";
+import "../App.css";
+export default function ViewCreator() {
   const { id } = useParams();
   const [creator, setCreator] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
 
   useEffect(() => {
-    async function getCreator() {
-      const { data, error: fetchError } = await supabase
+    async function fetchCreator() {
+      const { data, error } = await supabase
         .from("creators")
-        .select("*")
+        .select()
         .eq("id", id)
         .single();
-
-      if (fetchError) {
-        setError(fetchError.message);
-      } else {
-        setCreator(data);
+      if (error) {
+        console.error("Error fetching creator:", error);
+        return;
       }
-      setLoading(false);
+      setCreator(data);
     }
-
-    getCreator();
+    fetchCreator();
   }, [id]);
-
-  if (loading) return <p className="status">Loading creator...</p>;
-  if (error)
-    return <p className="status error">Unable to load creator: {error}</p>;
-
+  if (!creator) {
+    return <p>Loading creator...</p>;
+  }
   return (
     <main className="detail-page">
-      <Link to="/">Back to all creators</Link>
-      {creator.imageURL && (
-        <img src={creator.imageURL} alt={`${creator.name}'s content`} />
-      )}
-      <h1>{creator.name}</h1>
-      <p>{creator.description}</p>
-      <div className="actions">
-        <a href={creator.url} target="_blank" rel="noopener noreferrer">
-          Visit channel
-        </a>
-        <Link className="button" to={`/creators/${creator.id}/edit`}>
-          Edit creator
-        </Link>
-      </div>
+      <Link to="/">← Back to Creatorverse</Link>
+
+      <article className="creator-detail">
+        {creator.imageURL && (
+          <img src={creator.imageURL} alt={`${creator.name}'s content`} />
+        )}
+
+        <div className="creator-detail__content">
+          <h1>{creator.name}</h1>
+          <p>{creator.description}</p>
+          <p className="actions">
+            <a href={creator.url} target="_blank" rel="noopener noreferrer">
+              Visit channel
+            </a>{" "}
+            <Link
+              to={`/creators/${creator.id}/edit`}
+              className="icon-button"
+              aria-label={`Edit ${creator.name}`}
+              title="Edit creator details"
+            >
+              ✎
+            </Link>{" "}
+          </p>
+        </div>
+      </article>
     </main>
   );
 }
-
-export default ViewCreator;

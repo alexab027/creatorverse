@@ -1,17 +1,16 @@
-import { supabase } from "../client.js";
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
+import { supabase } from "../client.js";
+import "../App.css";
 
-function EditCreator(props) {
+export default function EditCreator() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [imageURL, setImageURL] = useState("");
   const [url, setURL] = useState("");
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
-  const navigate = useNavigate();
-  const { id } = useParams();
 
   useEffect(() => {
     async function fetchCreator() {
@@ -20,112 +19,101 @@ function EditCreator(props) {
         .select()
         .eq("id", id)
         .single();
+
       if (error) {
-        setError(error.message);
-        setLoading(false);
+        console.error("Error fetching creator:", error);
         return;
       }
-      if (data) {
-        setName(data.name ?? "");
-        setDescription(data.description ?? "");
-        setImageURL(data.imageURL ?? "");
-        setURL(data.url ?? "");
-      }
-      setLoading(false);
+
+      setName(data.name);
+      setDescription(data.description);
+      setImageURL(data.imageURL || "");
+      setURL(data.url);
     }
+
     fetchCreator();
   }, [id]);
-  async function handleSubmit(e) {
-    e.preventDefault();
-    setSaving(true);
-    setError("");
-    const { data, error } = await supabase
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+
+    const { error } = await supabase
       .from("creators")
-      .update({ name, description, imageURL, url })
-      .eq("id", id)
-      .select()
-      .single();
+      .update({
+        name,
+        description,
+        imageURL,
+        url,
+      })
+      .eq("id", id);
+
     if (error) {
-      setError(error.message);
-      setSaving(false);
+      console.error("Error updating creator:", error);
       return;
     }
-    props.setCreators((currentCreators) =>
-      currentCreators.map((creator) =>
-        String(creator.id) === id ? data : creator,
-      ),
-    );
-    navigate("/");
+
+    navigate(`/creators/${id}`);
   }
   async function handleDelete() {
-    if (!window.confirm(`Delete ${name}?`)) return;
-
-    setSaving(true);
-    setError("");
     const { error } = await supabase.from("creators").delete().eq("id", id);
 
     if (error) {
-      setError(error.message);
-      setSaving(false);
+      console.error("Error deleting creator:", error);
       return;
     }
 
-    props.setCreators((currentCreators) =>
-      currentCreators.filter((creator) => String(creator.id) !== id),
-    );
-
     navigate("/");
   }
-
-  if (loading) return <p className="status">Loading creator...</p>;
-
   return (
     <main className="form-page">
-      <Link to={`/creators/${id}`}>Back to creator details</Link>
-      <h1>Edit creator</h1>
+      <Link to={`/creators/${id}`}>← Back to creator</Link>
+
+      <h1>Edit Creator</h1>
+
       <form onSubmit={handleSubmit}>
         <label>
           Name
           <input
             type="text"
             value={name}
-            onChange={(e) => setName(e.target.value)}
-            required
+            onChange={(event) => setName(event.target.value)}
           />
         </label>
-        <label>
-          URL
-          <input
-            type="url"
-            value={url}
-            onChange={(e) => setURL(e.target.value)}
-            required
-          />
-        </label>
+
         <label>
           Description
           <textarea
             value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            rows="5"
-            required
+            onChange={(event) => setDescription(event.target.value)}
           />
         </label>
+
         <label>
-          Image URL (optional)
+          Image URL
           <input
             type="url"
             value={imageURL}
-            onChange={(e) => setImageURL(e.target.value)}
+            onChange={(event) => setImageURL(event.target.value)}
           />
         </label>
-        {error && <p className="error">Unable to save changes: {error}</p>}
-        <div className="actions">
-          <button type="submit" disabled={saving}>{saving ? "Saving..." : "Update creator"}</button>
-          <button className="danger" type="button" onClick={handleDelete} disabled={saving}>Delete creator</button>
+
+        <label>
+          Channel URL
+          <input
+            type="url"
+            value={url}
+            onChange={(event) => setURL(event.target.value)}
+          />
+        </label>
+
+        <div className="form-actions">
+          <button type="submit">Save Changes</button>
+
+          <button type="button" className="danger" onClick={handleDelete}>
+            Delete Creator
+          </button>
         </div>
       </form>
     </main>
   );
 }
-export default EditCreator;

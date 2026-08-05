@@ -1,59 +1,87 @@
 import { useState } from "react";
-import { supabase } from "../client.js";
 import { Link, useNavigate } from "react-router-dom";
+import { supabase } from "../client.js";
+import "../App.css";
 
-function AddCreator(props) {
+export default function AddCreator() {
+  const navigate = useNavigate();
+
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [imageURL, setImageURL] = useState("");
   const [url, setURL] = useState("");
-  const [error, setError] = useState("");
-  const [saving, setSaving] = useState(false);
-  const navigate = useNavigate();
 
-  async function handleSubmit(e) {
-    e.preventDefault();
-    setSaving(true);
-    setError("");
+  async function handleSubmit(event) {
+    event.preventDefault();
+
     const { data, error } = await supabase
       .from("creators")
-      .insert([{ name, description, imageURL, url }])
+      .insert([
+        {
+          name,
+          description,
+          imageURL,
+          url,
+        },
+      ])
       .select()
       .single();
+
     if (error) {
-      setError(error.message);
-      setSaving(false);
+      console.error("Error adding creator:", error);
       return;
     }
-    props.setCreators((currentCreators) => [...currentCreators, data]);
 
-    navigate("/");
+    navigate(`/creators/${data.id}`);
   }
+
   return (
     <main className="form-page">
-      <Link to="/">Back to all creators</Link>
-      <h1>Add a creator</h1>
+      <Link to="/">← Back to Creatorverse</Link>
+
+      <h1>Add Creator</h1>
+
       <form onSubmit={handleSubmit}>
         <label>
           Name
-          <input type="text" value={name} onChange={(e) => setName(e.target.value)} required />
+          <input
+            type="text"
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            required
+          />
         </label>
-        <label>
-          URL
-          <input type="url" value={url} onChange={(e) => setURL(e.target.value)} placeholder="https://..." required />
-        </label>
+
         <label>
           Description
-          <textarea value={description} onChange={(e) => setDescription(e.target.value)} rows="5" required />
+          <textarea
+            value={description}
+            onChange={(event) => setDescription(event.target.value)}
+            required
+          />
         </label>
+
         <label>
-          Image URL (optional)
-          <input type="url" value={imageURL} onChange={(e) => setImageURL(e.target.value)} placeholder="https://..." />
+          Image URL
+          <input
+            type="url"
+            value={imageURL}
+            onChange={(event) => setImageURL(event.target.value)}
+          />
         </label>
-        {error && <p className="error">Unable to add creator: {error}</p>}
-        <button type="submit" disabled={saving}>{saving ? "Adding..." : "Add creator"}</button>
+
+        <label>
+          Channel URL
+          <input
+            type="url"
+            value={url}
+            onChange={(event) => setURL(event.target.value)}
+            required
+          />
+        </label>
+
+        <button type="submit">Add Creator</button>
       </form>
     </main>
   );
 }
-export default AddCreator;
