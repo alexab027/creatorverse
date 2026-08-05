@@ -37,7 +37,7 @@ The following **additional** features are implemented:
 
 Here's a walkthrough of implemented required features:
 
-👉🏿<img src='https://1drv.ms/i/c/29e446ef6176c636/IQA06wvzdT1PSpv5Dh-qZWypAYvIVrj8m-SpSDidOIxuyC8?e=B7s3dh' title='Video Walkthrough' width='' alt='Video Walkthrough' />
+<img src='/src/assets/web301.gif' title='Video Walkthrough' width='' alt='Video Walkthrough' />
 
 GIF created with Snipping Tool
 
